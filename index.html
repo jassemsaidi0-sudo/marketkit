@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MarketKit — AI Tools for Marketers & Creators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #16161f;
+    --border: rgba(255,255,255,0.07);
+    --accent: #e8ff47;
+    --accent2: #47ffb8;
+    --text: #f0f0f5;
+    --muted: #7a7a8c;
+    --danger: #ff4747;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-cta {
+    background: var(--accent);
+    color: #0a0a0f;
+    padding: 9px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 100px 40px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(232,255,71,0.08);
+    border: 1px solid rgba(232,255,71,0.2);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 7vw, 76px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+    position: relative;
+  }
+
+  .hero p {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto 40px;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0f;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); opacity: 0.9; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-weight: 500;
+    font-size: 15px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.2); background: var(--surface); }
+
+  /* ─── GLOW BG ─── */
+  .glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    opacity: 0.12;
+  }
+  .glow-1 { background: var(--accent); top: -200px; left: 50%; transform: translateX(-50%); }
+
+  /* ─── STATS ─── */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    padding: 40px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    max-width: 700px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+  }
+
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /* ─── TOOLS SECTION ─── */
+  .section {
+    padding: 80px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 48px;
+    max-width: 500px;
+  }
+
+  /* ─── TOOLS TABS ─── */
+  .tools-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.15); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #0a0a0f;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ─── TOOL CARD ─── */
+  .tool-panel { display: none; }
+  .tool-panel.active { display: block; }
+
+  .tool-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    transition: border-color 0.2s;
+  }
+  .tool-card:hover { border-color: rgba(255,255,255,0.12); }
+
+  .tool-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .tool-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    background: rgba(232,255,71,0.1);
+  }
+
+  .tool-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+  .tool-desc { color: var(--muted); font-size: 14px; }
+
+  /* ─── FORM ELEMENTS ─── */
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+  input:focus, textarea:focus, select:focus { border-color: rgba(232,255,71,0.4); }
+  select option { background: var(--surface2); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .form-full { margin-bottom: 20px; }
+
+  .run-btn {
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+    padding: 13px 28px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.2s, transform 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .run-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .run-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ─── OUTPUT BOX ─── */
+  .output-box {
+    margin-top: 28px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .output-box.visible { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .output-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .output-label::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent2);
+    border-radius: 50%;
+  }
+
+  .output-content {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  .output-content strong { color: var(--accent); font-weight: 600; }
+
+  .copy-btn {
+    margin-top: 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 16px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .copy-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  /* ─── LOADING ─── */
+  .loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── PRICING ─── */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .pricing-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .pricing-card:hover { transform: translateY(-3px); }
+  .pricing-card.featured {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(232,255,71,0.05), var(--surface));
+  }
+
+  .plan-badge {
+    position: absolute;
+    top: -12px; left: 24px;
+    background: var(--accent);
+    color: #0a0a0f;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+  }
+
+  .plan-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .plan-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+  .plan-price span { font-size: 16px; font-weight: 400; color: var(--muted); }
+
+  .plan-desc { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+
+  .plan-features { list-style: none; margin-bottom: 24px; }
+  .plan-features li {
+    padding: 6px 0;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .plan-features li::before { content: '✓'; color: var(--accent2); font-weight: 700; }
+  .plan-features li.locked::before { content: '✗'; color: var(--danger); }
+  .plan-features li.locked { opacity: 0.5; }
+
+  .plan-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .plan-btn-free { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .plan-btn-pro { background: var(--accent); color: #0a0a0f; }
+  .plan-btn-pro:hover, .plan-btn-free:hover { opacity: 0.85; }
+
+  /* ─── AD BANNER ─── */
+  .ad-banner {
+    background: linear-gradient(90deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 20px 0;
+  }
+  .ad-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .ad-text { font-size: 15px; font-weight: 600; }
+  .ad-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ad-action {
+    background: var(--accent);
+    color: #0a0a0f;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1100px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  footer p { color: var(--muted); font-size: 13px; }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { color: var(--muted); font-size: 13px; text-decoration: none; }
+  .footer-links a:hover { color: var(--text); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .hero { padding: 60px 20px 50px; }
+    .section { padding: 50px 20px; }
+    .form-grid { grid-template-columns: 1fr; }
+    footer { padding: 30px 20px; }
+    .ad-banner { flex-direction: column; text-align: center; }
+    .stats { gap: 30px; }
+  }
+
+  /* ─── CHAR COUNTER ─── */
+  .char-counter { font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; }
+  .char-counter.warn { color: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Market<span>Kit</span></div>
+  <div class="nav-links">
+    <a href="#tools">Tools</a>
+    <a href="#">Blog</a>
+    <a href="#">About</a>
+  </div>
+  <a href="#tools" class="nav-cta">Try Free →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="glow glow-1"></div>
+  <div class="hero-badge">Free AI Marketing Tools</div>
+  <h1>Your Marketing<br><em>Superpower</em><br>is Here.</h1>
+  <p>Generate hooks, write ad copy, create YouTube scripts, and optimize your CTR — all powered by AI, completely free.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">Try Free Tools ↓</button>
+    <button class="btn-ghost" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">See All Tools</button>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-num">12K+</div><div class="stat-label">Marketers using MarketKit</div></div>
+  <div class="stat"><div class="stat-num">6</div><div class="stat-label">Free AI tools</div></div>
+  <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Ideas generated</div></div>
+</div>
+
+<!-- TOOLS -->
+<section class="section" id="tools">
+  <div class="section-label">AI-Powered Tools</div>
+  <div class="section-title">Everything you need to grow faster.</div>
+
+  <!-- AD BANNER (سيكون هنا Google AdSense لاحقاً) -->
+  <div class="ad-banner">
+    <div>
+      <div class="ad-label">Sponsored</div>
+      <div class="ad-text">Grow your YouTube channel with TubeBuddy</div>
+      <div class="ad-sub">SEO optimization, thumbnail A/B testing & more</div>
+    </div>
+    <a href="#" class="ad-action">Try Free →</a>
+  </div>
+
+  <!-- TABS -->
+  <div class="tools-tabs">
+    <button class="tab-btn active" onclick="switchTab('hooks')">🎣 Hook Generator</button>
+    <button class="tab-btn" onclick="switchTab('titles')">📺 YouTube Titles</button>
+    <button class="tab-btn" onclick="switchTab('adcopy')">📢 Ad Copy</button>
+    <button class="tab-btn" onclick="switchTab('cta')">⚡ CTA Writer</button>
+    <button class="tab-btn" onclick="switchTab('bio')">👤 Bio Writer</button>
+    <button class="tab-btn" onclick="switchTab('email')">📧 Email Subject</button>
+  </div>
+
+  <!-- HOOK GENERATOR -->
+  <div class="tool-panel active" id="panel-hooks">
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">🎣</div>
+        <div>
+          <div class="tool-title">Hook Generator</div>
+          <div class="tool-desc">Generate 5 attention-grabbing hooks for your video or post in seconds.</div>
+        </div>
+      </div>
+      <div class="form-full">
+        <label>Your Topic</label>
+        <input type="text" id="hook-topic" placeholder="e.g. How to double your YouTube views in 30 days">
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Platform</label>
+          <select id="hook-platform">
+            <option value="YouTube">YouTube</option>
+            <option value="Instagram Reels">Instagram Reels</option>
+            <option value="TikTok">TikTok</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Twitter/X">Twitter/X</option>
+          </select>
+        </div>
+        <div>
+          <label>Hook Style</label>
+          <select id="hook-style">
+            <option value="curiosity-gap">Curiosity Gap</option>
+            <option value="bold claim">Bold Claim</option>
+            <option value="story">Story Opening</option>
+            <option value="question">Question</option>
+            <option value="controversial">Controversial</option>
+          </select>
+        </div>
+      </div>
+      <button class="run-btn" id="hook-btn" onclick="runTool('hooks')">
+        <span>✦</span> Generate Hooks
+      </button>
+      <div class="output-box" id="output-hooks">
+        <div class="output-label">Generated Hooks</div>
+        <div class="output-content" id="result-hooks"></div>
+        <button class="copy-btn" onclick="copyResult('result-hooks')">Copy All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- YOUTUBE TITLES -->
+  <div class="tool-panel" id="panel-titles">
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">📺</div>
+        <div>
+          <div class="tool-title">YouTube Title Optimizer</div>
+          <div class="tool-desc">Generate high-CTR YouTube titles optimized for search & clicks.</div>
+        </div>
+      </div>
+      <div class="form-full">
+        <label>Video Topic / Description</label>
+        <textarea id="title-topic" rows="3" placeholder="e.g. A video about the diamond industry and how it manipulated people into paying too much for diamonds"></textarea>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Channel Niche</label>
+          <select id="title-niche">
+            <option>Business & Marketing</option>
+            <option>History & Documentary</option>
+            <option>Personal Finance</option>
+            <option>Tech & AI</option>
+            <option>Self Improvement</option>
+            <option>Entertainment</option>
+          </select>
+        </div>
+        <div>
+          <label>Title Style</label>
+          <select id="title-style">
+            <option value="curiosity">Curiosity-driven</option>
+            <option value="how-to">How-To</option>
+            <option value="listicle">Listicle</option>
+            <option value="shocking">Shocking Reveal</option>
+            <option value="story">Narrative</option>
+          </select>
+        </div>
+      </div>
+      <button class="run-btn" id="titles-btn" onclick="runTool('titles')">
+        <span>✦</span> Generate Titles
+      </button>
+      <div class="output-box" id="output-titles">
+        <div class="output-label">YouTube Titles</div>
+        <div class="output-content" id="result-titles"></div>
+        <button class="copy-btn" onclick="copyResult('result-titles')">Copy All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AD COPY -->
+  <div class="tool-panel" id="panel-adcopy">
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">📢</div>
+        <div>
+          <div class="tool-title">Ad Copy Writer</div>
+          <div class="tool-desc">Write converting ad copy for Facebook, Instagram, and Google Ads.</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Product / Service</label>
+          <input type="text" id="ad-product" placeholder="e.g. Online marketing course">
+        </div>
+        <div>
+          <label>Target Audience</label>
+          <input type="text" id="ad-audience" placeholder="e.g. Small business owners aged 25-40">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Ad Platform</label>
+          <select id="ad-platform">
+            <option>Facebook / Instagram</option>
+            <option>Google Search</option>
+            <option>TikTok Ads</option>
+            <option>YouTube Ads</option>
+          </select>
+        </div>
+        <div>
+          <label>Main Benefit</label>
+          <input type="text" id="ad-benefit" placeholder="e.g. Triple your revenue in 90 days">
+        </div>
+      </div>
+      <button class="run-btn" id="adcopy-btn" onclick="runTool('adcopy')">
+        <span>✦</span> Write Ad Copy
+      </button>
+      <div class="output-box" id="output-adcopy">
+        <div class="output-label">Ad Copy Variations</div>
+        <div class="output-content" id="result-adcopy"></div>
+        <button class="copy-btn" onclick="copyResult('result-adcopy')">Copy All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA WRITER -->
+  <div class="tool-panel" id="panel-cta">
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">⚡</div>
+        <div>
+          <div class="tool-title">CTA Writer</div>
+          <div class="tool-desc">Craft high-converting call-to-actions that make people click.</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Desired Action</label>
+          <input type="text" id="cta-action" placeholder="e.g. Subscribe to newsletter">
+        </div>
+        <div>
+          <label>Context / Offer</label>
+          <input type="text" id="cta-context" placeholder="e.g. Free weekly marketing tips">
+        </div>
+      </div>
+      <div class="form-full">
+        <label>Tone</label>
+        <select id="cta-tone">
+          <option>Urgent & Direct</option>
+          <option>Friendly & Casual</option>
+          <option>Professional</option>
+          <option>Playful</option>
+          <option>Inspiring</option>
+        </select>
+      </div>
+      <button class="run-btn" id="cta-btn" onclick="runTool('cta')">
+        <span>✦</span> Generate CTAs
+      </button>
+      <div class="output-box" id="output-cta">
+        <div class="output-label">CTA Options</div>
+        <div class="output-content" id="result-cta"></div>
+        <button class="copy-btn" onclick="copyResult('result-cta')">Copy All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BIO WRITER -->
+  <div class="tool-panel" id="panel-bio">
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">👤</div>
+        <div>
+          <div class="tool-title">Bio Writer</div>
+          <div class="tool-desc">Write a punchy professional bio for Instagram, LinkedIn, or Twitter.</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Your Name / Brand</label>
+          <input type="text" id="bio-name" placeholder="e.g. Alex Rivera">
+        </div>
+        <div>
+          <label>Platform</label>
+          <select id="bio-platform">
+            <option>Instagram</option>
+            <option>Twitter/X</option>
+            <option>LinkedIn</option>
+            <option>YouTube About</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-full">
+        <label>What you do / Your niche</label>
+        <input type="text" id="bio-niche" placeholder="e.g. I help entrepreneurs build YouTube channels that generate passive income">
+      </div>
+      <button class="run-btn" id="bio-btn" onclick="runTool('bio')">
+        <span>✦</span> Write Bio
+      </button>
+      <div class="output-box" id="output-bio">
+        <div class="output-label">Bio Options</div>
+        <div class="output-content" id="result-bio"></div>
+        <button class="copy-btn" onclick="copyResult('result-bio')">Copy All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL SUBJECT -->
+  <div class="tool-panel" id="panel-email">
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">📧</div>
+        <div>
+          <div class="tool-title">Email Subject Line Generator</div>
+          <div class="tool-desc">Boost your open rates with irresistible subject lines.</div>
+        </div>
+      </div>
+      <div class="form-full">
+        <label>Email Topic / What's inside</label>
+        <textarea id="email-topic" rows="3" placeholder="e.g. A newsletter about 3 marketing mistakes most creators make that kill their growth"></textarea>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Industry</label>
+          <select id="email-industry">
+            <option>Marketing & Growth</option>
+            <option>E-commerce</option>
+            <option>SaaS / Tech</option>
+            <option>Personal Finance</option>
+            <option>Fitness & Health</option>
+            <option>Education</option>
+          </select>
+        </div>
+        <div>
+          <label>Goal</label>
+          <select id="email-goal">
+            <option>Maximize Open Rate</option>
+            <option>Drive Clicks</option>
+            <option>Re-engage Subscribers</option>
+            <option>Announce Something</option>
+          </select>
+        </div>
+      </div>
+      <button class="run-btn" id="email-btn" onclick="runTool('email')">
+        <span>✦</span> Generate Subjects
+      </button>
+      <div class="output-box" id="output-email">
+        <div class="output-label">Subject Lines</div>
+        <div class="output-content" id="result-email"></div>
+        <button class="copy-btn" onclick="copyResult('result-email')">Copy All</button>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- AD BANNER 2 -->
+<div style="max-width:1100px; margin:0 auto; padding: 0 40px 20px;">
+  <div class="ad-banner">
+    <div>
+      <div class="ad-label">Sponsored</div>
+      <div class="ad-text">Launch your store with Shopify — free for 3 months</div>
+      <div class="ad-sub">The #1 platform for creators turning their audience into revenue</div>
+    </div>
+    <a href="#" class="ad-action">Start Free →</a>
+  </div>
+</div>
+
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 MarketKit. All rights reserved.</p>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Blog</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+// ─── TAB SWITCHING ───
+function switchTab(tab) {
+  document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── PROMPTS ───
+function buildPrompt(tool) {
+  switch(tool) {
+    case 'hooks': {
+      const topic = document.getElementById('hook-topic').value;
+      const platform = document.getElementById('hook-platform').value;
+      const style = document.getElementById('hook-style').value;
+      return `You are an expert content strategist. Generate exactly 5 powerful ${style} hooks for ${platform} about this topic: "${topic}"
+
+Format each hook as:
+Hook 1: [hook text]
+Hook 2: [hook text]
+...
+
+Each hook should be 1-2 sentences max, punchy, and optimized for ${platform}. Make them diverse so each one uses a different angle. Be creative and bold.`;
+    }
+    case 'titles': {
+      const topic = document.getElementById('title-topic').value;
+      const niche = document.getElementById('title-niche').value;
+      const style = document.getElementById('title-style').value;
+      return `You are a YouTube SEO expert. Generate 7 high-CTR YouTube video titles for a ${niche} channel.
+
+Video topic: "${topic}"
+Style: ${style}
+
+Format:
+Title 1: [title]
+Title 2: [title]
+...
+
+Rules: Keep each under 70 characters. Use numbers when possible. Make them click-worthy but not clickbait. Vary the structure of each title.`;
+    }
+    case 'adcopy': {
+      const product = document.getElementById('ad-product').value;
+      const audience = document.getElementById('ad-audience').value;
+      const platform = document.getElementById('ad-platform').value;
+      const benefit = document.getElementById('ad-benefit').value;
+      return `You are an expert direct-response copywriter. Write 3 variations of ad copy for ${platform}.
+
+Product/Service: ${product}
+Target Audience: ${audience}
+Main Benefit: ${benefit}
+
+For each variation provide:
+--- VARIATION 1 ---
+Headline: [headline]
+Primary Text: [2-3 sentences of ad copy]
+CTA: [call to action button text]
+
+Make each variation use a different emotional angle (one fear-based, one aspiration-based, one social proof-based). Be specific and persuasive.`;
+    }
+    case 'cta': {
+      const action = document.getElementById('cta-action').value;
+      const context = document.getElementById('cta-context').value;
+      const tone = document.getElementById('cta-tone').value;
+      return `You are a conversion optimization expert. Write 8 high-converting call-to-action phrases.
+
+Desired action: ${action}
+Context/Offer: ${context}
+Tone: ${tone}
+
+Format:
+CTA 1: [text]
+CTA 2: [text]
+...
+
+Make them varied — some short (2-4 words), some longer (5-10 words). Avoid generic phrases like "Click Here" or "Learn More". Be specific and compelling.`;
+    }
+    case 'bio': {
+      const name = document.getElementById('bio-name').value;
+      const platform = document.getElementById('bio-platform').value;
+      const niche = document.getElementById('bio-niche').value;
+      return `You are a personal branding expert. Write 3 versions of a professional bio for ${platform}.
+
+Name/Brand: ${name}
+What they do: ${niche}
+
+For ${platform}, write:
+--- VERSION 1 (Bold & Direct) ---
+[bio]
+
+--- VERSION 2 (Story-driven) ---
+[bio]
+
+--- VERSION 3 (Results-focused) ---
+[bio]
+
+Adapt the length and style to what works best for ${platform}. Be specific, memorable, and avoid clichés.`;
+    }
+    case 'email': {
+      const topic = document.getElementById('email-topic').value;
+      const industry = document.getElementById('email-industry').value;
+      const goal = document.getElementById('email-goal').value;
+      return `You are an email marketing expert. Generate 10 subject lines for a ${industry} email.
+
+Email content: ${topic}
+Goal: ${goal}
+
+Format:
+Subject 1: [subject line]
+Subject 2: [subject line]
+...
+
+Include a mix of: curiosity gaps, numbers, personalization tokens like [First Name], questions, and bold statements. Keep each under 50 characters when possible. Rate each with an estimated open rate potential (Low/Medium/High).`;
+    }
+  }
+}
+
+// ─── RUN TOOL ───
+async function runTool(tool) {
+  const btn = document.getElementById(tool === 'adcopy' ? 'adcopy-btn' : tool === 'titles' ? 'titles-btn' : `${tool}-btn`);
+  const outputBox = document.getElementById(`output-${tool}`);
+  const resultEl = document.getElementById(`result-${tool}`);
+
+  const prompt = buildPrompt(tool);
+  if (!prompt) return;
+
+  // Check if key fields are filled
+  const firstInput = document.querySelector(`#panel-${tool} input, #panel-${tool} textarea`);
+  if (firstInput && !firstInput.value.trim()) {
+    firstInput.style.borderColor = 'rgba(255,71,71,0.5)';
+    firstInput.focus();
+    setTimeout(() => firstInput.style.borderColor = '', 2000);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Generating...';
+
+  outputBox.classList.add('visible');
+  resultEl.innerHTML = '<div class="loading"><div class="spinner"></div> AI is thinking...</div>';
+
+  const GEMINI_API_KEY = "AQ.Ab8RN6JMnOXrv1iMBBD_9m9we-4CEeNc10rbfi595azGiqenFw";
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: 1000, temperature: 0.85 }
+        })
+      }
+    );
+
+    const data = await response.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Something went wrong. Please try again.";
+
+    // Format output: bold labels
+    const formatted = text
+      .replace(/^(Hook \d+|Title \d+|CTA \d+|Subject \d+|--- .+? ---)/gm, '<strong>$1</strong>')
+      .replace(/^(Headline:|Primary Text:|CTA:|Version \d+.*:)/gm, '<strong>$1</strong>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+    resultEl.innerHTML = formatted;
+
+  } catch(err) {
+    resultEl.innerHTML = '⚠️ Error connecting to AI. Please check your connection and try again.';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>✦</span> Generate Again';
+}
+
+// ─── COPY ───
+function copyResult(id) {
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = 'Copy All', 2000);
+  });
+}
+</script>
+</body>
+</html>
+
